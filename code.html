@@ -1,0 +1,3131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>线性代数复习全景图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            max-width: 1400px;
+            margin: 0 auto 30px;
+            padding: 20px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+        }
+
+        .header h1 {
+            color: #58a6ff;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #8b949e;
+            font-size: 0.95em;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 250px 1fr 350px;
+            gap: 20px;
+        }
+
+        .tree-sidebar {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .main-content {
+            background: #0d1117;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 树状图样式 */
+        .tree-container {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .tree-node {
+            margin-left: 0;
+            position: relative;
+        }
+
+        .tree-node-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .tree-node-header:hover {
+            background: #21262d;
+        }
+
+        .tree-toggle {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8b949e;
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .tree-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .tree-icon {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .tree-label {
+            color: #58a6ff;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .tree-children {
+            margin-left: 24px;
+            border-left: 1px solid #21262d;
+            padding-left: 12px;
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .tree-children.collapsed {
+            max-height: 0;
+        }
+
+        .tree-item {
+            padding: 6px 12px;
+            margin: 4px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #c9d1d9;
+            font-size: 0.9em;
+        }
+
+        .tree-item:hover {
+            background: #21262d;
+        }
+
+        .tree-item.active {
+            background: #1f6feb;
+            color: white;
+        }
+
+        /* 内容区域 */
+        .content-section {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .content-section h2 {
+            color: #c9d1d9;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #21262d;
+        }
+
+        .subsection {
+            margin: 20px 0;
+        }
+
+        .subsection h3 {
+            color: #58a6ff;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .edit-btn {
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .edit-btn:hover {
+            background: #30363d;
+            color: #c9d1d9;
+            border-color: #58a6ff;
+        }
+
+        .subsection ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .subsection li {
+            padding: 8px 0 8px 24px;
+            position: relative;
+            color: #c9d1d9;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subsection li:before {
+            content: "•";
+            position: absolute;
+            left: 8px;
+            color: #58a6ff;
+            font-weight: bold;
+        }
+
+        .subsection li.editing {
+            padding-left: 24px;
+        }
+
+        .subsection li input {
+            flex: 1;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .subsection li input:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .subsection li .item-text {
+            flex: 1;
+        }
+
+        .item-actions {
+            display: none;
+            gap: 4px;
+        }
+
+        .subsection li:hover .item-actions {
+            display: flex;
+        }
+
+        .item-btn {
+            background: none;
+            border: none;
+            color: #8b949e;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .item-btn:hover {
+            background: #21262d;
+            color: #c9d1d9;
+        }
+
+        .add-item-btn {
+            margin-top: 8px;
+            padding: 6px 12px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .add-item-btn:hover {
+            background: #30363d;
+            color: #c9d1d9;
+            border-color: #58a6ff;
+        }
+
+        /* 笔记区域 */
+        .note-area {
+            margin-top: 20px;
+            padding: 16px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+        }
+
+        .note-area textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            font-family: inherit;
+            resize: vertical;
+            font-size: 0.95em;
+        }
+
+        .note-area textarea:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .image-upload {
+            margin-top: 12px;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+
+        .upload-btn:hover {
+            background: #30363d;
+            border-color: #58a6ff;
+        }
+
+        /* 图片列表样式 - 类似笔记 */
+        .images-list {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .image-list-item {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .image-list-item:hover {
+            border-color: #58a6ff;
+            background: #1c2128;
+        }
+
+        .image-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .image-list-title {
+            color: #c9d1d9;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .image-list-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .image-action-btn {
+            background: #21262d;
+            color: #8b949e;
+            border: 1px solid #30363d;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .image-action-btn:hover {
+            background: #30363d;
+            color: #c9d1d9;
+            border-color: #58a6ff;
+        }
+
+        .image-action-btn.delete:hover {
+            background: #da3633;
+            border-color: #da3633;
+            color: white;
+        }
+
+        .image-list-image {
+            width: 100%;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            display: block;
+        }
+
+        .image-list-note {
+            color: #8b949e;
+            font-size: 0.9em;
+            line-height: 1.5;
+            padding: 8px;
+            background: #0d1117;
+            border-radius: 4px;
+            border-left: 3px solid #58a6ff;
+        }
+
+        .image-list-note.editing textarea {
+            width: 100%;
+            min-height: 60px;
+            padding: 8px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            color: #c9d1d9;
+            font-family: inherit;
+            resize: vertical;
+            font-size: 0.9em;
+        }
+
+        .image-list-note.editing textarea:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .image-list-meta {
+            display: flex;
+            gap: 12px;
+            color: #8b949e;
+            font-size: 0.8em;
+        }
+
+        .image-list-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .image-preview {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .image-item {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-item .remove-img {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #da3633;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            transition: background 0.2s;
+        }
+
+        .image-item .remove-img:hover {
+            background: #b62324;
+        }
+
+        /* 错题本样式 */
+        .mistakes-section {
+            margin-top: 30px;
+        }
+
+        .mistake-item {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .mistake-item:hover {
+            border-color: #58a6ff;
+        }
+
+        .mistake-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .mistake-date {
+            color: #8b949e;
+            font-size: 0.85em;
+        }
+
+        .mistake-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mistake-edit, .mistake-delete {
+            background: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .mistake-edit:hover {
+            background: #30363d;
+            border-color: #58a6ff;
+        }
+
+        .mistake-delete {
+            background: #21262d;
+        }
+
+        .mistake-delete:hover {
+            background: #da3633;
+            border-color: #da3633;
+            color: white;
+        }
+
+        .mistake-image {
+            width: 100%;
+            max-width: 600px;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            filter: grayscale(100%) contrast(1.2) brightness(1.1);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mistake-image:hover {
+            border-color: #58a6ff;
+            transform: scale(1.02);
+        }
+
+        .mistake-note {
+            color: #c9d1d9;
+            line-height: 1.6;
+            padding: 12px;
+            background: #161b22;
+            border-radius: 6px;
+            border-left: 3px solid #58a6ff;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .mistake-note.editing {
+            padding: 0;
+            background: transparent;
+            border: none;
+        }
+
+        .mistake-note textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            font-family: inherit;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .mistake-note textarea:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: flex-end;
+        }
+
+        .add-mistake-btn {
+            width: 100%;
+            padding: 12px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 16px;
+        }
+
+        .add-mistake-btn:hover {
+            background: #2ea043;
+        }
+
+        /* 图片编辑器模态框 */
+        .image-editor-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-editor-modal.show {
+            display: flex;
+        }
+
+        .image-editor-content {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+            max-width: 90vw;
+            max-height: 90vh;
+            width: 900px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .image-editor-header h3 {
+            color: #c9d1d9;
+            font-size: 1.3em;
+        }
+
+        .image-editor-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .image-editor-canvas-container {
+            flex: 1;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            min-height: 400px;
+        }
+
+        .image-editor-canvas {
+            max-width: 100%;
+            max-height: 100%;
+            cursor: move;
+        }
+
+        .crop-overlay {
+            position: absolute;
+            border: 2px solid #58a6ff;
+            cursor: move;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+
+        .crop-handle {
+            position: absolute;
+            background: #58a6ff;
+            border: 2px solid white;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+
+        .crop-handle.corner {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .crop-handle.edge {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        .crop-handle.nw { top: -7px; left: -7px; cursor: nw-resize; }
+        .crop-handle.ne { top: -7px; right: -7px; cursor: ne-resize; }
+        .crop-handle.sw { bottom: -7px; left: -7px; cursor: sw-resize; }
+        .crop-handle.se { bottom: -7px; right: -7px; cursor: se-resize; }
+        
+        .crop-handle.n { top: -5px; left: 50%; transform: translateX(-50%); cursor: n-resize; }
+        .crop-handle.s { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: s-resize; }
+        .crop-handle.w { top: 50%; left: -5px; transform: translateY(-50%); cursor: w-resize; }
+        .crop-handle.e { top: 50%; right: -5px; transform: translateY(-50%); cursor: e-resize; }
+
+        .crop-handle:hover {
+            background: #1f6feb;
+            transform: scale(1.3);
+        }
+
+        .crop-handle.n:hover, .crop-handle.s:hover {
+            transform: translateX(-50%) scale(1.3);
+        }
+
+        .crop-handle.w:hover, .crop-handle.e:hover {
+            transform: translateY(-50%) scale(1.3);
+        }
+
+        .image-editor-toolbar {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding-right: 12px;
+            border-right: 1px solid #30363d;
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        .toolbar-btn {
+            padding: 8px 16px;
+            background: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toolbar-btn:hover {
+            background: #30363d;
+            border-color: #58a6ff;
+        }
+
+        .toolbar-btn.active {
+            background: #1f6feb;
+            border-color: #1f6feb;
+            color: white;
+        }
+
+        .toolbar-label {
+            color: #8b949e;
+            font-size: 0.85em;
+            margin-right: 8px;
+        }
+
+        .image-editor-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #c9d1d9;
+            font-size: 1.3em;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #8b949e;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .modal-close:hover {
+            color: #c9d1d9;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #c9d1d9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-btn {
+            display: block;
+            width: 100%;
+            padding: 40px;
+            background: #0d1117;
+            border: 2px dashed #30363d;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload-btn:hover {
+            border-color: #58a6ff;
+            background: #161b22;
+        }
+
+        .file-upload-btn.has-image {
+            padding: 0;
+            border-style: solid;
+        }
+
+        .preview-image {
+            width: 100%;
+            border-radius: 6px;
+            filter: grayscale(100%) contrast(1.2) brightness(1.1);
+        }
+
+        .form-group textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #238636;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2ea043;
+        }
+
+        .btn-secondary {
+            background: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+        }
+
+        .btn-secondary:hover {
+            background: #30363d;
+        }
+
+        /* 小组件样式 */
+        .widget {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .widget h3 {
+            color: #c9d1d9;
+            margin-bottom: 16px;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        /* 每日打卡 */
+        .checkin-widget {
+            text-align: center;
+        }
+
+        .checkin-btn {
+            width: 100%;
+            padding: 12px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .checkin-btn:hover {
+            background: #2ea043;
+        }
+
+        .checkin-btn:disabled {
+            background: #21262d;
+            color: #8b949e;
+            cursor: not-allowed;
+        }
+
+        .checkin-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .stat-item {
+            background: #0d1117;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #58a6ff;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        /* 时钟 */
+        .clock {
+            text-align: center;
+            font-size: 2em;
+            color: #58a6ff;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date {
+            text-align: center;
+            color: #8b949e;
+            margin-top: 8px;
+            font-size: 0.9em;
+        }
+
+        /* GitHub风格热力图 - 自适应版 */
+        .heatmap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .contribution-count {
+            color: #8b949e;
+            font-size: 0.85em;
+        }
+
+        .heatmap-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .heatmap-months {
+            display: grid;
+            margin-bottom: 4px;
+            font-size: 0.7em;
+            color: #8b949e;
+            gap: 2px;
+            /* grid-template-columns 将由 JavaScript 动态设置 */
+        }
+
+        .heatmap-month {
+            text-align: left;
+            padding-left: 2px;
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: 24px 1fr;
+            gap: 3px;
+        }
+
+        .heatmap-days {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 0.65em;
+            color: #8b949e;
+            justify-content: space-around;
+        }
+
+        .heatmap-day-label {
+            height: 10px;
+            line-height: 10px;
+            text-align: right;
+            padding-right: 4px;
+        }
+
+        .heatmap-columns {
+            display: grid;
+            gap: 2px;
+            /* grid-template-columns 将由 JavaScript 动态设置 */
+        }
+
+        .heatmap-column {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .heatmap-cell {
+            width: 100%;
+            aspect-ratio: 1;
+            min-width: 8px;
+            max-width: 12px;
+            background: #161b22;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .heatmap-cell:hover {
+            outline: 1px solid rgba(255, 255, 255, 0.3);
+            outline-offset: 1px;
+            transform: scale(1.1);
+        }
+
+        .heatmap-cell.level-0 { background: #161b22; }
+        .heatmap-cell.level-1 { background: #0e4429; }
+        .heatmap-cell.level-2 { background: #006d32; }
+        .heatmap-cell.level-3 { background: #26a641; }
+        .heatmap-cell.level-4 { background: #39d353; }
+
+        .heatmap-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 12px;
+            font-size: 0.75em;
+            color: #8b949e;
+        }
+
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .heatmap-legend-item {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        /* 保存按钮 */
+        .save-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 12px 24px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(35, 134, 54, 0.3);
+            transition: all 0.2s;
+            z-index: 1000;
+        }
+
+        .save-btn:hover {
+            background: #2ea043;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(35, 134, 54, 0.4);
+        }
+
+        .save-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: #238636;
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 2001;
+            border: 1px solid #2ea043;
+        }
+
+        .save-notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .tree-sidebar {
+                position: relative;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 线性代数复习全景图</h1>
+        <p>系统化学习线性代数知识体系 · 记录学习进度 · 构建知识网络</p>
+    </div>
+
+    <div class="container">
+        <!-- 左侧树状导航 -->
+        <div class="tree-sidebar">
+            <div class="tree-container">
+                <div class="tree-node">
+                    <div class="tree-node-header" onclick="toggleTreeNode(this)">
+                        <span class="tree-toggle">▼</span>
+                        <span class="tree-icon">📂</span>
+                        <span class="tree-label">知识体系</span>
+                    </div>
+                    <div class="tree-children">
+                        <div class="tree-item active" onclick="showSection('section-1')">
+                            <span class="tree-icon">📄</span> 1. 行列式
+                        </div>
+                        <div class="tree-item" onclick="showSection('section-2')">
+                            <span class="tree-icon">📄</span> 2. 矩阵
+                        </div>
+                        <div class="tree-item" onclick="showSection('section-3')">
+                            <span class="tree-icon">📄</span> 3. 向量
+                        </div>
+                        <div class="tree-item" onclick="showSection('section-4')">
+                            <span class="tree-icon">📄</span> 4. 线性方程组
+                        </div>
+                        <div class="tree-item" onclick="showSection('section-5')">
+                            <span class="tree-icon">📄</span> 5. 特征值与特征向量
+                        </div>
+                        <div class="tree-item" onclick="showSection('section-6')">
+                            <span class="tree-icon">📄</span> 6. 二次型
+                        </div>
+                        <div class="tree-item" onclick="showSection('section-7')">
+                            <span class="tree-icon">🔗</span> 知识点关联网
+                        </div>
+                        <div class="tree-item" onclick="showSection('section-mistakes')">
+                            <span class="tree-icon">❌</span> 错题本
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间主内容区 -->
+        <div class="main-content">
+            <!-- 内容区域 - 各章节 -->
+            <div class="content-section active" id="section-1" data-section="1">
+                <h2>1. 行列式</h2>
+                <div class="subsection" data-subsection="core">
+                    <h3>
+                        <span>🎯 核心重点</span>
+                        <button class="edit-btn" onclick="toggleEditMode('section-1', 'core')">编辑</button>
+                    </h3>
+                    <ul data-list="core"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-1', 'core')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="difficult">
+                    <h3>
+                        <span>🔥 高频难点</span>
+                        <button class="edit-btn" onclick="toggleEditMode('section-1', 'difficult')">编辑</button>
+                    </h3>
+                    <ul data-list="difficult"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-1', 'difficult')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="mistakes">
+                    <h3>
+                        <span>⚠️ 易错点</span>
+                        <button class="edit-btn" onclick="toggleEditMode('section-1', 'mistakes')">编辑</button>
+                    </h3>
+                    <ul data-list="mistakes"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-1', 'mistakes')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="note-area">
+                    <textarea placeholder="在这里添加你的笔记..." data-note="section-1"></textarea>
+                    <div class="image-upload">
+                        <label class="upload-btn" for="upload-1">📷 上传图片</label>
+                        <input type="file" id="upload-1" accept="image/*" multiple onchange="handleImageUpload(event, 'section-1')">
+                    </div>
+                    <div class="images-list" data-images="section-1"></div>
+                </div>
+            </div>
+
+            <div class="content-section" id="section-2" data-section="2">
+                <h2>2. 矩阵</h2>
+                <div class="subsection" data-subsection="core">
+                    <h3><span>🎯 核心重点</span><button class="edit-btn" onclick="toggleEditMode('section-2', 'core')">编辑</button></h3>
+                    <ul data-list="core"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-2', 'core')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="difficult">
+                    <h3><span>🔥 高频难点</span><button class="edit-btn" onclick="toggleEditMode('section-2', 'difficult')">编辑</button></h3>
+                    <ul data-list="difficult"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-2', 'difficult')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="mistakes">
+                    <h3><span>⚠️ 易错点</span><button class="edit-btn" onclick="toggleEditMode('section-2', 'mistakes')">编辑</button></h3>
+                    <ul data-list="mistakes"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-2', 'mistakes')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="note-area">
+                    <textarea placeholder="在这里添加你的笔记..." data-note="section-2"></textarea>
+                    <div class="image-upload">
+                        <label class="upload-btn" for="upload-2">📷 上传图片</label>
+                        <input type="file" id="upload-2" accept="image/*" multiple onchange="handleImageUpload(event, 'section-2')">
+                    </div>
+                    <div class="images-list" data-images="section-2"></div>
+                </div>
+            </div>
+
+            <div class="content-section" id="section-3" data-section="3">
+                <h2>3. 向量</h2>
+                <div class="subsection" data-subsection="core">
+                    <h3><span>🎯 核心重点</span><button class="edit-btn" onclick="toggleEditMode('section-3', 'core')">编辑</button></h3>
+                    <ul data-list="core"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-3', 'core')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="difficult">
+                    <h3><span>🔥 高频难点</span><button class="edit-btn" onclick="toggleEditMode('section-3', 'difficult')">编辑</button></h3>
+                    <ul data-list="difficult"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-3', 'difficult')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="mistakes">
+                    <h3><span>⚠️ 易错点</span><button class="edit-btn" onclick="toggleEditMode('section-3', 'mistakes')">编辑</button></h3>
+                    <ul data-list="mistakes"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-3', 'mistakes')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="note-area">
+                    <textarea placeholder="在这里添加你的笔记..." data-note="section-3"></textarea>
+                    <div class="image-upload">
+                        <label class="upload-btn" for="upload-3">📷 上传图片</label>
+                        <input type="file" id="upload-3" accept="image/*" multiple onchange="handleImageUpload(event, 'section-3')">
+                    </div>
+                    <div class="images-list" data-images="section-3"></div>
+                </div>
+            </div>
+
+            <div class="content-section" id="section-4" data-section="4">
+                <h2>4. 线性方程组</h2>
+                <div class="subsection" data-subsection="core">
+                    <h3><span>🎯 核心重点</span><button class="edit-btn" onclick="toggleEditMode('section-4', 'core')">编辑</button></h3>
+                    <ul data-list="core"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-4', 'core')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="difficult">
+                    <h3><span>🔥 高频难点</span><button class="edit-btn" onclick="toggleEditMode('section-4', 'difficult')">编辑</button></h3>
+                    <ul data-list="difficult"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-4', 'difficult')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="mistakes">
+                    <h3><span>⚠️ 易错点</span><button class="edit-btn" onclick="toggleEditMode('section-4', 'mistakes')">编辑</button></h3>
+                    <ul data-list="mistakes"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-4', 'mistakes')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="note-area">
+                    <textarea placeholder="在这里添加你的笔记..." data-note="section-4"></textarea>
+                    <div class="image-upload">
+                        <label class="upload-btn" for="upload-4">📷 上传图片</label>
+                        <input type="file" id="upload-4" accept="image/*" multiple onchange="handleImageUpload(event, 'section-4')">
+                    </div>
+                    <div class="images-list" data-images="section-4"></div>
+                </div>
+            </div>
+
+            <div class="content-section" id="section-5" data-section="5">
+                <h2>5. 特征值与特征向量</h2>
+                <div class="subsection" data-subsection="core">
+                    <h3><span>🎯 核心重点</span><button class="edit-btn" onclick="toggleEditMode('section-5', 'core')">编辑</button></h3>
+                    <ul data-list="core"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-5', 'core')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="difficult">
+                    <h3><span>🔥 高频难点</span><button class="edit-btn" onclick="toggleEditMode('section-5', 'difficult')">编辑</button></h3>
+                    <ul data-list="difficult"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-5', 'difficult')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="mistakes">
+                    <h3><span>⚠️ 易错点</span><button class="edit-btn" onclick="toggleEditMode('section-5', 'mistakes')">编辑</button></h3>
+                    <ul data-list="mistakes"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-5', 'mistakes')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="note-area">
+                    <textarea placeholder="在这里添加你的笔记..." data-note="section-5"></textarea>
+                    <div class="image-upload">
+                        <label class="upload-btn" for="upload-5">📷 上传图片</label>
+                        <input type="file" id="upload-5" accept="image/*" multiple onchange="handleImageUpload(event, 'section-5')">
+                    </div>
+                    <div class="images-list" data-images="section-5"></div>
+                </div>
+            </div>
+
+            <div class="content-section" id="section-6" data-section="6">
+                <h2>6. 二次型</h2>
+                <div class="subsection" data-subsection="core">
+                    <h3><span>🎯 核心重点</span><button class="edit-btn" onclick="toggleEditMode('section-6', 'core')">编辑</button></h3>
+                    <ul data-list="core"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-6', 'core')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="difficult">
+                    <h3><span>🔥 高频难点</span><button class="edit-btn" onclick="toggleEditMode('section-6', 'difficult')">编辑</button></h3>
+                    <ul data-list="difficult"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-6', 'difficult')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="subsection" data-subsection="mistakes">
+                    <h3><span>⚠️ 易错点</span><button class="edit-btn" onclick="toggleEditMode('section-6', 'mistakes')">编辑</button></h3>
+                    <ul data-list="mistakes"></ul>
+                    <button class="add-item-btn" onclick="addListItem('section-6', 'mistakes')" style="display: none;">+ 添加项目</button>
+                </div>
+                <div class="note-area">
+                    <textarea placeholder="在这里添加你的笔记..." data-note="section-6"></textarea>
+                    <div class="image-upload">
+                        <label class="upload-btn" for="upload-6">📷 上传图片</label>
+                        <input type="file" id="upload-6" accept="image/*" multiple onchange="handleImageUpload(event, 'section-6')">
+                    </div>
+                    <div class="images-list" data-images="section-6"></div>
+                </div>
+            </div>
+
+            <div class="content-section" id="section-7">
+                <h2>🔗 知识点逻辑关联网</h2>
+                <div class="subsection">
+                    <h3>1. 行列式 ➔ 矩阵</h3>
+                    <ul>
+                        <li><strong>关联</strong>：作为基础工具</li>
+                        <li><strong>作用</strong>：支撑矩阵运算、秩的判定、逆矩阵的求解（伴随矩阵法）</li>
+                    </ul>
+                </div>
+                <div class="subsection">
+                    <h3>2. 矩阵 ➔ 向量</h3>
+                    <ul>
+                        <li><strong>关联</strong>：载体与运算</li>
+                        <li><strong>作用</strong>：向量组可表示为矩阵形式；向量组的线性相关性判定依赖于矩阵的秩</li>
+                    </ul>
+                </div>
+                <div class="subsection">
+                    <h3>3. 矩阵 ➔ 线性方程组</h3>
+                    <ul>
+                        <li><strong>关联</strong>：表达与求解</li>
+                        <li><strong>作用</strong>：方程组等价于矩阵方程 Ax=b；解的存在性与数量判定依赖于矩阵的秩</li>
+                    </ul>
+                </div>
+                <div class="subsection">
+                    <h3>4. 向量 ➔ 线性方程组</h3>
+                    <ul>
+                        <li><strong>关联</strong>：解的构造</li>
+                        <li><strong>作用</strong>：解的结构（基础解系）本质上就是向量的线性相关性问题</li>
+                    </ul>
+                </div>
+                <div class="subsection">
+                    <h3>5. 矩阵 ➔ 特征值与向量</h3>
+                    <ul>
+                        <li><strong>关联</strong>：计算基础</li>
+                        <li><strong>作用</strong>：特征值计算依赖行列式 |λE-A|；对角化依赖矩阵的可逆性与秩</li>
+                    </ul>
+                </div>
+                <div class="subsection">
+                    <h3>6. 线性方程组 ➔ 特征值与向量</h3>
+                    <ul>
+                        <li><strong>关联</strong>：求解方法</li>
+                        <li><strong>作用</strong>：求特征向量等价于求解齐次线性方程组 (λE-A)x = 0</li>
+                    </ul>
+                </div>
+                <div class="subsection">
+                    <h3>7. 特征值与向量 ➔ 二次型</h3>
+                    <ul>
+                        <li><strong>关联</strong>：转化核心</li>
+                        <li><strong>作用</strong>：二次型化标准形本质上是利用实对称矩阵的正交对角化</li>
+                    </ul>
+                </div>
+                <div class="note-area">
+                    <textarea placeholder="在这里添加你的笔记..." data-note="section-7"></textarea>
+                    <div class="image-upload">
+                        <label class="upload-btn" for="upload-7">📷 上传图片</label>
+                        <input type="file" id="upload-7" accept="image/*" multiple onchange="handleImageUpload(event, 'section-7')">
+                    </div>
+                    <div class="images-list" data-images="section-7"></div>
+                </div>
+            </div>
+
+            <!-- 错题本 -->
+            <div class="content-section" id="section-mistakes">
+                <h2>❌ 错题本</h2>
+                <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+                    <button class="add-mistake-btn" onclick="openMistakeModal()" style="flex: 1; min-width: 200px;">➕ 添加本次错题</button>
+                    <input type="text" id="mistakeSearch" placeholder="🔍 搜索错题备注..." 
+                        style="flex: 2; min-width: 300px; padding: 12px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9;"
+                        oninput="searchMistakes(this.value)">
+                </div>
+                <div class="mistakes-section" id="mistakesList"></div>
+            </div>
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <!-- 每日打卡 -->
+            <div class="widget checkin-widget">
+                <h3>✅ 每日打卡</h3>
+                <button class="checkin-btn" id="checkinBtn" onclick="dailyCheckin()">今日打卡</button>
+                <div class="checkin-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalDays">0</div>
+                        <div class="stat-label">累计天数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="streakDays">0</div>
+                        <div class="stat-label">连续天数</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 时钟 -->
+            <div class="widget">
+                <h3>⏰ 当前时间</h3>
+                <div class="clock" id="clock">00:00:00</div>
+                <div class="date" id="date">2024年1月1日</div>
+            </div>
+
+            <!-- 学习热力图 -->
+            <div class="widget">
+                <div class="heatmap-header">
+                    <h3>📊 学习热力图</h3>
+                    <span class="contribution-count" id="contributionCount">0 contributions</span>
+                </div>
+                <div class="heatmap-wrapper">
+                    <div class="heatmap-months" id="heatmapMonths"></div>
+                    <div class="heatmap-grid">
+                        <div class="heatmap-days">
+                            <div class="heatmap-day-label"></div>
+                            <div class="heatmap-day-label">一</div>
+                            <div class="heatmap-day-label"></div>
+                            <div class="heatmap-day-label">三</div>
+                            <div class="heatmap-day-label"></div>
+                            <div class="heatmap-day-label">五</div>
+                            <div class="heatmap-day-label"></div>
+                        </div>
+                        <div class="heatmap-columns" id="heatmapColumns"></div>
+                    </div>
+                </div>
+                <div class="heatmap-footer">
+                    <div class="heatmap-legend">
+                        <span>Less</span>
+                        <div class="heatmap-legend-item level-0"></div>
+                        <div class="heatmap-legend-item level-1"></div>
+                        <div class="heatmap-legend-item level-2"></div>
+                        <div class="heatmap-legend-item level-3"></div>
+                        <div class="heatmap-legend-item level-4"></div>
+                        <span>More</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片编辑器模态框 -->
+    <div class="image-editor-modal" id="imageEditorModal">
+        <div class="image-editor-content">
+            <div class="image-editor-header">
+                <h3>图片编辑器</h3>
+                <button class="modal-close" onclick="closeImageEditor()">×</button>
+            </div>
+            <div class="image-editor-body">
+                <div class="image-editor-canvas-container" id="canvasContainer">
+                    <canvas id="imageEditorCanvas" class="image-editor-canvas"></canvas>
+                </div>
+                <div class="image-editor-toolbar">
+                    <div class="toolbar-group">
+                        <span class="toolbar-label">旋转</span>
+                        <button class="toolbar-btn" onclick="rotateImage(-90)">↶ 左转90°</button>
+                        <button class="toolbar-btn" onclick="rotateImage(90)">↷ 右转90°</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <span class="toolbar-label">翻转</span>
+                        <button class="toolbar-btn" onclick="flipImage('horizontal')">⇄ 水平翻转</button>
+                        <button class="toolbar-btn" onclick="flipImage('vertical')">⇅ 垂直翻转</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="toolbar-btn" id="cropBtn" onclick="toggleCropMode()">✂️ 裁剪</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <span class="toolbar-label">滤镜</span>
+                        <button class="toolbar-btn" onclick="applyFilter('grayscale')">黑白</button>
+                        <button class="toolbar-btn" onclick="applyFilter('contrast')">增强对比度</button>
+                        <button class="toolbar-btn" onclick="applyFilter('document')">文档化</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="toolbar-btn" onclick="resetImage()">🔄 重置</button>
+                    </div>
+                </div>
+            </div>
+            <div class="image-editor-footer">
+                <button class="btn btn-secondary" onclick="closeImageEditor()">取消</button>
+                <button class="btn btn-primary" onclick="saveEditedImage()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 错题录入模态框 -->
+    <div class="modal" id="mistakeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加错题</h3>
+                <button class="modal-close" onclick="closeMistakeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>上传错题图片</label>
+                    <label class="file-upload-btn" id="fileUploadBtn" for="mistakeImage">
+                        <span id="uploadText">📷 点击上传图片或拍照</span>
+                        <img id="previewImage" class="preview-image" style="display: none;">
+                    </label>
+                    <input type="file" id="mistakeImage" accept="image/*" onchange="previewMistakeImage(event)">
+                </div>
+                <div class="form-group">
+                    <label>错题备注</label>
+                    <textarea id="mistakeNote" placeholder="记录错误原因、解题思路、知识点等..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeMistakeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveMistake()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="save-btn" onclick="saveData()">💾 保存数据</button>
+    <div class="save-notification" id="notification">✅ 数据已保存！</div>
+
+
+    <script>
+        let appData = {
+            notes: {},
+            images: {}, // 改为存储图片对象数组，每个对象包含 {id, image, note, timestamp}
+            activityData: {},
+            checkinData: {
+                dates: [],
+                totalDays: 0,
+                streakDays: 0
+            },
+            mistakes: [],
+            sectionData: {
+                'section-1': {
+                    core: ['定义与性质', '展开定理', '计算方法：化三角形法、递推法、范德蒙德公式'],
+                    difficult: ['抽象行列式（结合矩阵/特征值）', '含参行列式求解 + 参数讨论'],
+                    mistakes: ['混淆矩阵与行列式初等变换的影响', '遗漏代数余子式符号']
+                },
+                'section-2': {
+                    core: ['运算：乘法、转置、逆矩阵', '伴随矩阵核心公式', '初等变换、矩阵秩'],
+                    difficult: ['分块矩阵运算/求逆', '秩的不等式证明（如 Sylvester 不等式）'],
+                    mistakes: ['矩阵乘法交换律误用', '伴随矩阵元素是代数余子式转置（非直接替换）']
+                },
+                'section-3': {
+                    core: ['线性表示（秩相等）', '线性相关性（r < s 必相关）', '三秩相等（矩阵秩 = 行秩 = 列秩）'],
+                    difficult: ['抽象向量组相关性判定', '向量空间（数一：基变换、坐标变换）'],
+                    mistakes: ['含零向量组必相关，但零向量不可表示其他向量', '忽略"不全为 0"的判定条件']
+                },
+                'section-4': {
+                    core: ['解的判定（r(A) = r(Ā)）', '解的结构（基础解系 + 特解）', '含参线性方程组求解'],
+                    difficult: ['公共解问题（联立法/代入法）', '同解问题（增广矩阵行等价）'],
+                    mistakes: ['基础解系需线性无关', '非齐次通解遗漏特解']
+                },
+                'section-5': {
+                    core: ['定义与计算', '迹、行列式性质', '相似对角化判定'],
+                    difficult: ['抽象矩阵特征值推导', '实对称矩阵正交对角化（施密特正交化 + 单位化）'],
+                    mistakes: ['特征向量非零性遗漏', '正交对角化时遗漏正交化步骤']
+                },
+                'section-6': {
+                    core: ['矩阵表示（实对称矩阵）', '化标准形：配方法、正交变换', '正定性判定'],
+                    difficult: ['正交变换化标准形', '合同判定（惯性定理）', '相似与合同的区分'],
+                    mistakes: ['二次型矩阵元素拆分错误（交叉项系数减半）', '顺序主子式（左上角）混淆']
+                }
+            }
+        };
+
+        let currentMistakeImage = null;
+        let imageEditorState = {
+            originalImage: null,
+            currentImage: null,
+            canvas: null,
+            ctx: null,
+            rotation: 0,
+            flipH: false,
+            flipV: false,
+            cropMode: false,
+            cropArea: null,
+            callback: null
+        };
+
+        window.onload = function() {
+            loadData();
+            initAllSections();
+            initClock();
+            initHeatmap();
+            updateCheckinStats();
+            renderMistakes();
+            setInterval(autoSave, 30000);
+        };
+
+        // 初始化所有章节的列表
+        function initAllSections() {
+            for (let i = 1; i <= 6; i++) {
+                const sectionId = `section-${i}`;
+                renderSectionLists(sectionId);
+            }
+        }
+
+        // 渲染章节列表
+        function renderSectionLists(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (!section) return;
+            
+            const data = appData.sectionData[sectionId];
+            if (!data) return;
+            
+            ['core', 'difficult', 'mistakes'].forEach(type => {
+                const ul = section.querySelector(`[data-list="${type}"]`);
+                if (ul && data[type]) {
+                    ul.innerHTML = data[type].map((item, index) => `
+                        <li data-index="${index}">
+                            <span class="item-text">${item}</span>
+                            <span class="item-actions">
+                                <button class="item-btn" onclick="editListItem('${sectionId}', '${type}', ${index})">✏️</button>
+                                <button class="item-btn" onclick="deleteListItem('${sectionId}', '${type}', ${index})">🗑️</button>
+                            </span>
+                        </li>
+                    `).join('');
+                }
+            });
+        }
+
+        // 切换编辑模式
+        function toggleEditMode(sectionId, subsection) {
+            const section = document.getElementById(sectionId);
+            const subsectionEl = section.querySelector(`[data-subsection="${subsection}"]`);
+            const btn = subsectionEl.querySelector('.edit-btn');
+            const addBtn = subsectionEl.querySelector('.add-item-btn');
+            
+            if (btn.textContent === '编辑') {
+                btn.textContent = '完成';
+                addBtn.style.display = 'block';
+            } else {
+                btn.textContent = '编辑';
+                addBtn.style.display = 'none';
+                saveData();
+            }
+        }
+
+        // 编辑列表项
+        function editListItem(sectionId, type, index) {
+            const section = document.getElementById(sectionId);
+            const ul = section.querySelector(`[data-list="${type}"]`);
+            const li = ul.querySelector(`[data-index="${index}"]`);
+            const text = li.querySelector('.item-text').textContent;
+            
+            li.classList.add('editing');
+            li.innerHTML = `
+                <input type="text" value="${text}" onblur="saveListItem('${sectionId}', '${type}', ${index}, this.value)" onkeypress="if(event.key==='Enter') this.blur()">
+            `;
+            li.querySelector('input').focus();
+        }
+
+        // 保存列表项
+        function saveListItem(sectionId, type, index, newValue) {
+            if (newValue.trim()) {
+                appData.sectionData[sectionId][type][index] = newValue.trim();
+                renderSectionLists(sectionId);
+                recordActivity();
+                saveData();
+            }
+        }
+
+        // 删除列表项
+        function deleteListItem(sectionId, type, index) {
+            if (confirm('确定要删除这一项吗？')) {
+                appData.sectionData[sectionId][type].splice(index, 1);
+                renderSectionLists(sectionId);
+                recordActivity();
+                saveData();
+            }
+        }
+
+        // 添加列表项
+        function addListItem(sectionId, type) {
+            const newItem = prompt('请输入新的内容：');
+            if (newItem && newItem.trim()) {
+                appData.sectionData[sectionId][type].push(newItem.trim());
+                renderSectionLists(sectionId);
+                recordActivity();
+                saveData();
+            }
+        }
+
+        // 树状导航切换
+        function toggleTreeNode(header) {
+            const children = header.nextElementSibling;
+            const toggle = header.querySelector('.tree-toggle');
+            
+            children.classList.toggle('collapsed');
+            toggle.classList.toggle('collapsed');
+        }
+
+        // 显示内容区域
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.tree-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.closest('.tree-item').classList.add('active');
+            
+            recordActivity();
+        }
+
+        // 记录活动（用于热力图）
+        function recordActivity() {
+            const today = new Date().toISOString().split('T')[0];
+            if (!appData.activityData[today]) {
+                appData.activityData[today] = 0;
+            }
+            appData.activityData[today]++;
+            updateHeatmapCell(today);
+            updateContributionCount();
+        }
+
+        // 每日打卡
+        function dailyCheckin() {
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (appData.checkinData.dates.includes(today)) {
+                showNotification('今天已经打卡过了！');
+                return;
+            }
+            
+            appData.checkinData.dates.push(today);
+            appData.checkinData.totalDays++;
+            
+            calculateStreak();
+            
+            if (!appData.activityData[today]) {
+                appData.activityData[today] = 0;
+            }
+            appData.activityData[today] += 5;
+            
+            updateCheckinStats();
+            updateHeatmapCell(today);
+            updateContributionCount();
+            saveData();
+            showNotification('✅ 打卡成功！');
+        }
+
+        function calculateStreak() {
+            const sortedDates = appData.checkinData.dates.sort().reverse();
+            let streak = 0;
+            let currentDate = new Date();
+            
+            for (let dateStr of sortedDates) {
+                const checkDate = new Date(dateStr);
+                const diffDays = Math.floor((currentDate - checkDate) / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === streak) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            appData.checkinData.streakDays = streak;
+        }
+
+        function updateCheckinStats() {
+            document.getElementById('totalDays').textContent = appData.checkinData.totalDays;
+            document.getElementById('streakDays').textContent = appData.checkinData.streakDays;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const btn = document.getElementById('checkinBtn');
+            
+            if (appData.checkinData.dates.includes(today)) {
+                btn.textContent = '✓ 已打卡';
+                btn.disabled = true;
+            } else {
+                btn.textContent = '今日打卡';
+                btn.disabled = false;
+            }
+        }
+
+        // 错题本功能
+        function openMistakeModal() {
+            document.getElementById('mistakeModal').classList.add('show');
+            currentMistakeImage = null;
+            document.getElementById('mistakeNote').value = '';
+            document.getElementById('previewImage').style.display = 'none';
+            document.getElementById('uploadText').style.display = 'block';
+            document.getElementById('fileUploadBtn').classList.remove('has-image');
+        }
+
+        function closeMistakeModal() {
+            document.getElementById('mistakeModal').classList.remove('show');
+            resetMistakeModal();
+        }
+
+        function previewMistakeImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // 打开图片编辑器
+                openImageEditor(e.target.result, function(editedImage) {
+                    currentMistakeImage = editedImage;
+                    
+                    // 显示预览
+                    const previewImg = document.getElementById('previewImage');
+                    previewImg.src = editedImage;
+                    previewImg.style.display = 'block';
+                    document.getElementById('uploadText').style.display = 'none';
+                    document.getElementById('fileUploadBtn').classList.add('has-image');
+                });
+            };
+            reader.readAsDataURL(file);
+            
+            // 清空input以允许重复选择同一文件
+            event.target.value = '';
+        }
+
+        // 图片编辑器功能
+        function openImageEditor(imageSrc, callback) {
+            const modal = document.getElementById('imageEditorModal');
+            const canvas = document.getElementById('imageEditorCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            imageEditorState.canvas = canvas;
+            imageEditorState.ctx = ctx;
+            imageEditorState.callback = callback;
+            imageEditorState.rotation = 0;
+            imageEditorState.flipH = false;
+            imageEditorState.flipV = false;
+            imageEditorState.cropMode = false;
+            imageEditorState.cropArea = null;
+            
+            const img = new Image();
+            img.onload = function() {
+                imageEditorState.originalImage = img;
+                imageEditorState.currentImage = img;
+                renderCanvas();
+                modal.classList.add('show');
+            };
+            img.src = imageSrc;
+        }
+
+        function closeImageEditor() {
+            document.getElementById('imageEditorModal').classList.remove('show');
+            document.getElementById('cropBtn').classList.remove('active');
+            imageEditorState.cropMode = false;
+        }
+
+        function renderCanvas() {
+            const img = imageEditorState.currentImage;
+            const canvas = imageEditorState.canvas;
+            const ctx = imageEditorState.ctx;
+            
+            // 设置canvas尺寸为当前图片尺寸
+            canvas.width = img.width;
+            canvas.height = img.height;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 直接绘制图片（所有变换已经应用到currentImage上）
+            ctx.drawImage(img, 0, 0, img.width, img.height);
+        }
+
+        function rotateImage(degrees) {
+            imageEditorState.rotation += degrees;
+            
+            // 创建临时canvas应用旋转
+            const img = imageEditorState.currentImage;
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 根据旋转角度调整canvas尺寸
+            const rotation = imageEditorState.rotation % 360;
+            if (rotation === 90 || rotation === -90 || rotation === 270 || rotation === -270) {
+                tempCanvas.width = img.height;
+                tempCanvas.height = img.width;
+            } else {
+                tempCanvas.width = img.width;
+                tempCanvas.height = img.height;
+            }
+            
+            // 应用旋转
+            tempCtx.save();
+            tempCtx.translate(tempCanvas.width / 2, tempCanvas.height / 2);
+            tempCtx.rotate((rotation * Math.PI) / 180);
+            tempCtx.scale(
+                imageEditorState.flipH ? -1 : 1,
+                imageEditorState.flipV ? -1 : 1
+            );
+            tempCtx.drawImage(img, -img.width / 2, -img.height / 2, img.width, img.height);
+            tempCtx.restore();
+            
+            // 更新当前图片
+            const newImg = new Image();
+            newImg.onload = function() {
+                imageEditorState.currentImage = newImg;
+                imageEditorState.rotation = 0; // 重置旋转角度，因为已经应用到图片上
+                imageEditorState.flipH = false;
+                imageEditorState.flipV = false;
+                renderCanvas();
+            };
+            newImg.src = tempCanvas.toDataURL('image/jpeg', 0.95);
+        }
+
+        function flipImage(direction) {
+            if (direction === 'horizontal') {
+                imageEditorState.flipH = !imageEditorState.flipH;
+            } else {
+                imageEditorState.flipV = !imageEditorState.flipV;
+            }
+            
+            // 立即应用翻转到图片
+            const img = imageEditorState.currentImage;
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            tempCanvas.width = img.width;
+            tempCanvas.height = img.height;
+            
+            tempCtx.save();
+            tempCtx.translate(tempCanvas.width / 2, tempCanvas.height / 2);
+            tempCtx.scale(
+                imageEditorState.flipH ? -1 : 1,
+                imageEditorState.flipV ? -1 : 1
+            );
+            tempCtx.drawImage(img, -img.width / 2, -img.height / 2, img.width, img.height);
+            tempCtx.restore();
+            
+            // 更新当前图片
+            const newImg = new Image();
+            newImg.onload = function() {
+                imageEditorState.currentImage = newImg;
+                imageEditorState.flipH = false; // 重置翻转状态
+                imageEditorState.flipV = false;
+                renderCanvas();
+            };
+            newImg.src = tempCanvas.toDataURL('image/jpeg', 0.95);
+        }
+
+        function toggleCropMode() {
+            const btn = document.getElementById('cropBtn');
+            imageEditorState.cropMode = !imageEditorState.cropMode;
+            
+            if (imageEditorState.cropMode) {
+                btn.classList.add('active');
+                initCropArea();
+            } else {
+                btn.classList.remove('active');
+                removeCropArea();
+            }
+        }
+
+        function initCropArea() {
+            const container = document.getElementById('canvasContainer');
+            const canvas = imageEditorState.canvas;
+            const rect = canvas.getBoundingClientRect();
+            
+            // 创建裁剪区域（默认为图片中心的80%）
+            const cropWidth = canvas.width * 0.8;
+            const cropHeight = canvas.height * 0.8;
+            const cropX = (canvas.width - cropWidth) / 2;
+            const cropY = (canvas.height - cropHeight) / 2;
+            
+            imageEditorState.cropArea = {
+                x: cropX,
+                y: cropY,
+                width: cropWidth,
+                height: cropHeight
+            };
+            
+            // 创建裁剪覆盖层
+            const overlay = document.createElement('div');
+            overlay.id = 'cropOverlay';
+            overlay.className = 'crop-overlay';
+            
+            // 计算显示位置（考虑canvas的缩放）
+            const scaleX = rect.width / canvas.width;
+            const scaleY = rect.height / canvas.height;
+            
+            overlay.style.left = `${cropX * scaleX}px`;
+            overlay.style.top = `${cropY * scaleY}px`;
+            overlay.style.width = `${cropWidth * scaleX}px`;
+            overlay.style.height = `${cropHeight * scaleY}px`;
+            
+            // 添加拖拽手柄（四个角 + 四条边）
+            ['nw', 'ne', 'sw', 'se'].forEach(pos => {
+                const handle = document.createElement('div');
+                handle.className = `crop-handle corner ${pos}`;
+                handle.setAttribute('data-position', pos);
+                overlay.appendChild(handle);
+            });
+            
+            ['n', 's', 'w', 'e'].forEach(pos => {
+                const handle = document.createElement('div');
+                handle.className = `crop-handle edge ${pos}`;
+                handle.setAttribute('data-position', pos);
+                overlay.appendChild(handle);
+            });
+            
+            container.appendChild(overlay);
+            
+            // 添加完整的拖拽和调整大小功能
+            setupCropInteraction(overlay, container, canvas);
+        }
+
+        function setupCropInteraction(overlay, container, canvas) {
+            let isDragging = false;
+            let isResizing = false;
+            let resizeHandle = null;
+            let startX, startY;
+            let startLeft, startTop, startWidth, startHeight;
+            
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = rect.width / canvas.width;
+            const scaleY = rect.height / canvas.height;
+            
+            // 移动裁剪框
+            overlay.addEventListener('mousedown', function(e) {
+                if (e.target === overlay) {
+                    isDragging = true;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    startLeft = parseFloat(overlay.style.left);
+                    startTop = parseFloat(overlay.style.top);
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+            
+            // 调整裁剪框大小
+            overlay.querySelectorAll('.crop-handle').forEach(handle => {
+                handle.addEventListener('mousedown', function(e) {
+                    isResizing = true;
+                    resizeHandle = handle.getAttribute('data-position');
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    startLeft = parseFloat(overlay.style.left);
+                    startTop = parseFloat(overlay.style.top);
+                    startWidth = parseFloat(overlay.style.width);
+                    startHeight = parseFloat(overlay.style.height);
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging) {
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    
+                    let newLeft = startLeft + dx;
+                    let newTop = startTop + dy;
+                    
+                    // 限制在canvas范围内
+                    const maxLeft = rect.width - parseFloat(overlay.style.width);
+                    const maxTop = rect.height - parseFloat(overlay.style.height);
+                    
+                    newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+                    newTop = Math.max(0, Math.min(newTop, maxTop));
+                    
+                    overlay.style.left = `${newLeft}px`;
+                    overlay.style.top = `${newTop}px`;
+                    
+                    // 更新裁剪区域数据
+                    updateCropArea(overlay, canvas);
+                }
+                
+                if (isResizing) {
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    
+                    let newLeft = startLeft;
+                    let newTop = startTop;
+                    let newWidth = startWidth;
+                    let newHeight = startHeight;
+                    
+                    switch(resizeHandle) {
+                        case 'nw':
+                            newLeft = startLeft + dx;
+                            newTop = startTop + dy;
+                            newWidth = startWidth - dx;
+                            newHeight = startHeight - dy;
+                            break;
+                        case 'ne':
+                            newTop = startTop + dy;
+                            newWidth = startWidth + dx;
+                            newHeight = startHeight - dy;
+                            break;
+                        case 'sw':
+                            newLeft = startLeft + dx;
+                            newWidth = startWidth - dx;
+                            newHeight = startHeight + dy;
+                            break;
+                        case 'se':
+                            newWidth = startWidth + dx;
+                            newHeight = startHeight + dy;
+                            break;
+                        case 'n':
+                            newTop = startTop + dy;
+                            newHeight = startHeight - dy;
+                            break;
+                        case 's':
+                            newHeight = startHeight + dy;
+                            break;
+                        case 'w':
+                            newLeft = startLeft + dx;
+                            newWidth = startWidth - dx;
+                            break;
+                        case 'e':
+                            newWidth = startWidth + dx;
+                            break;
+                    }
+                    
+                    // 限制最小尺寸
+                    const minSize = 50;
+                    if (newWidth < minSize) {
+                        newWidth = minSize;
+                        if (resizeHandle.includes('w')) {
+                            newLeft = startLeft + startWidth - minSize;
+                        }
+                    }
+                    if (newHeight < minSize) {
+                        newHeight = minSize;
+                        if (resizeHandle.includes('n')) {
+                            newTop = startTop + startHeight - minSize;
+                        }
+                    }
+                    
+                    // 限制在canvas范围内
+                    if (newLeft < 0) {
+                        newWidth += newLeft;
+                        newLeft = 0;
+                    }
+                    if (newTop < 0) {
+                        newHeight += newTop;
+                        newTop = 0;
+                    }
+                    if (newLeft + newWidth > rect.width) {
+                        newWidth = rect.width - newLeft;
+                    }
+                    if (newTop + newHeight > rect.height) {
+                        newHeight = rect.height - newTop;
+                    }
+                    
+                    overlay.style.left = `${newLeft}px`;
+                    overlay.style.top = `${newTop}px`;
+                    overlay.style.width = `${newWidth}px`;
+                    overlay.style.height = `${newHeight}px`;
+                    
+                    // 更新裁剪区域数据
+                    updateCropArea(overlay, canvas);
+                }
+            });
+            
+            document.addEventListener('mouseup', function() {
+                isDragging = false;
+                isResizing = false;
+                resizeHandle = null;
+            });
+        }
+
+        function updateCropArea(overlay, canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            const left = parseFloat(overlay.style.left);
+            const top = parseFloat(overlay.style.top);
+            const width = parseFloat(overlay.style.width);
+            const height = parseFloat(overlay.style.height);
+            
+            imageEditorState.cropArea = {
+                x: left * scaleX,
+                y: top * scaleY,
+                width: width * scaleX,
+                height: height * scaleY
+            };
+        }
+
+        function makeDraggable(element) {
+            // 这个函数已经被 setupCropInteraction 替代，保留以防其他地方调用
+        }
+
+        function removeCropArea() {
+            const overlay = document.getElementById('cropOverlay');
+            if (overlay) {
+                overlay.remove();
+            }
+        }
+
+        function applyCrop() {
+            if (!imageEditorState.cropArea) return;
+            
+            const canvas = imageEditorState.canvas;
+            const crop = imageEditorState.cropArea;
+            
+            console.log('应用裁剪:', crop);
+            
+            // 创建新的canvas用于裁剪
+            const croppedCanvas = document.createElement('canvas');
+            croppedCanvas.width = Math.round(crop.width);
+            croppedCanvas.height = Math.round(crop.height);
+            const croppedCtx = croppedCanvas.getContext('2d');
+            
+            // 复制裁剪区域
+            croppedCtx.drawImage(
+                canvas,
+                Math.round(crop.x), Math.round(crop.y), 
+                Math.round(crop.width), Math.round(crop.height),
+                0, 0, 
+                Math.round(crop.width), Math.round(crop.height)
+            );
+            
+            // 更新当前图片
+            const img = new Image();
+            img.onload = function() {
+                imageEditorState.currentImage = img;
+                imageEditorState.cropArea = null;
+                imageEditorState.cropMode = false;
+                document.getElementById('cropBtn').classList.remove('active');
+                removeCropArea();
+                renderCanvas();
+                
+                console.log('裁剪完成，新尺寸:', {
+                    width: img.width,
+                    height: img.height
+                });
+            };
+            img.src = croppedCanvas.toDataURL('image/jpeg', 0.95);
+        }
+
+        function applyFilter(filterType) {
+            const canvas = imageEditorState.canvas;
+            const ctx = imageEditorState.ctx;
+            
+            // 获取当前图像数据
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            switch(filterType) {
+                case 'grayscale':
+                    // 灰度化
+                    for (let i = 0; i < data.length; i += 4) {
+                        const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+                        data[i] = data[i + 1] = data[i + 2] = gray;
+                    }
+                    break;
+                    
+                case 'contrast':
+                    // 增强对比度
+                    const factor = 1.5;
+                    for (let i = 0; i < data.length; i += 4) {
+                        data[i] = Math.min(255, Math.max(0, factor * (data[i] - 128) + 128));
+                        data[i + 1] = Math.min(255, Math.max(0, factor * (data[i + 1] - 128) + 128));
+                        data[i + 2] = Math.min(255, Math.max(0, factor * (data[i + 2] - 128) + 128));
+                    }
+                    break;
+                    
+                case 'document':
+                    // 文档化效果（黑白 + 对比度增强）
+                    for (let i = 0; i < data.length; i += 4) {
+                        const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+                        const enhanced = gray < 128 ? gray * 0.7 : gray * 1.2;
+                        const final = Math.min(255, Math.max(0, enhanced));
+                        data[i] = data[i + 1] = data[i + 2] = final;
+                    }
+                    break;
+            }
+            
+            // 应用处理后的图像数据
+            ctx.putImageData(imageData, 0, 0);
+            
+            // 重要：更新当前图片状态，确保滤镜效果被保存
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.drawImage(canvas, 0, 0);
+            
+            const img = new Image();
+            img.onload = function() {
+                imageEditorState.currentImage = img;
+                // 重新渲染以确保所有变换都应用到新图片上
+                renderCanvas();
+            };
+            img.src = tempCanvas.toDataURL('image/jpeg', 0.95);
+        }
+
+        function resetImage() {
+            imageEditorState.currentImage = imageEditorState.originalImage;
+            imageEditorState.rotation = 0;
+            imageEditorState.flipH = false;
+            imageEditorState.flipV = false;
+            imageEditorState.cropMode = false;
+            imageEditorState.cropArea = null;
+            document.getElementById('cropBtn').classList.remove('active');
+            removeCropArea();
+            renderCanvas();
+        }
+
+        function saveEditedImage() {
+            // 如果在裁剪模式，先应用裁剪
+            if (imageEditorState.cropMode && imageEditorState.cropArea) {
+                applyCrop();
+                // 等待裁剪完成后再保存
+                setTimeout(() => {
+                    finalizeAndSave();
+                }, 100);
+            } else {
+                finalizeAndSave();
+            }
+        }
+
+        function finalizeAndSave() {
+            const canvas = imageEditorState.canvas;
+            
+            // 确保canvas显示的是最终效果
+            renderCanvas();
+            
+            // 转换为高质量JPEG
+            const editedImage = canvas.toDataURL('image/jpeg', 0.92);
+            
+            console.log('保存图片信息:', {
+                width: canvas.width,
+                height: canvas.height,
+                dataLength: editedImage.length
+            });
+            
+            if (imageEditorState.callback) {
+                imageEditorState.callback(editedImage);
+            }
+            
+            closeImageEditor();
+        }
+
+        function saveMistake() {
+            if (!currentMistakeImage) {
+                showNotification('请先上传错题图片！');
+                return;
+            }
+            
+            const note = document.getElementById('mistakeNote').value;
+            const mistake = {
+                id: Date.now(),
+                image: currentMistakeImage,
+                note: note,
+                date: new Date().toISOString().split('T')[0],
+                timestamp: new Date().toLocaleString('zh-CN')
+            };
+            
+            appData.mistakes.unshift(mistake);
+            recordActivity();
+            renderMistakes();
+            closeMistakeModal();
+            saveData();
+            showNotification('✅ 错题已添加！');
+        }
+
+        function editMistake(id) {
+            const mistake = appData.mistakes.find(m => m.id === id);
+            if (!mistake) return;
+            
+            // 打开编辑模态框
+            currentMistakeImage = mistake.image;
+            document.getElementById('mistakeNote').value = mistake.note;
+            
+            // 显示预览
+            const previewImg = document.getElementById('previewImage');
+            previewImg.src = mistake.image;
+            previewImg.style.display = 'block';
+            document.getElementById('uploadText').style.display = 'none';
+            document.getElementById('fileUploadBtn').classList.add('has-image');
+            
+            // 修改模态框标题和按钮
+            const modal = document.getElementById('mistakeModal');
+            const modalTitle = modal.querySelector('.modal-header h3');
+            const saveBtn = modal.querySelector('.btn-primary');
+            
+            modalTitle.textContent = '编辑错题';
+            saveBtn.textContent = '更新';
+            saveBtn.onclick = function() {
+                updateMistake(id);
+            };
+            
+            // 添加重新编辑图片的功能
+            const fileUploadBtn = document.getElementById('fileUploadBtn');
+            fileUploadBtn.onclick = function() {
+                openImageEditor(mistake.image, function(editedImage) {
+                    currentMistakeImage = editedImage;
+                    previewImg.src = editedImage;
+                });
+            };
+            
+            modal.classList.add('show');
+        }
+
+        function updateMistake(id) {
+            if (!currentMistakeImage) {
+                showNotification('请先上传错题图片！');
+                return;
+            }
+            
+            const mistake = appData.mistakes.find(m => m.id === id);
+            if (!mistake) return;
+            
+            mistake.image = currentMistakeImage;
+            mistake.note = document.getElementById('mistakeNote').value;
+            mistake.timestamp = new Date().toLocaleString('zh-CN') + ' (已编辑)';
+            
+            recordActivity();
+            renderMistakes();
+            closeMistakeModal();
+            saveData();
+            showNotification('✅ 错题已更新！');
+            
+            // 恢复模态框状态
+            resetMistakeModal();
+        }
+
+        function resetMistakeModal() {
+            const modal = document.getElementById('mistakeModal');
+            const modalTitle = modal.querySelector('.modal-header h3');
+            const saveBtn = modal.querySelector('.btn-primary');
+            const fileUploadBtn = document.getElementById('fileUploadBtn');
+            
+            modalTitle.textContent = '添加错题';
+            saveBtn.textContent = '保存';
+            saveBtn.onclick = saveMistake;
+            
+            // 恢复文件上传按钮的默认行为
+            fileUploadBtn.onclick = null;
+        }
+
+        function editMistakeNote(id) {
+            const mistakeElement = document.querySelector(`[data-mistake-id="${id}"]`);
+            if (!mistakeElement) return;
+            
+            const noteElement = mistakeElement.querySelector('.mistake-note');
+            const currentNote = noteElement.textContent;
+            
+            // 切换到编辑模式
+            noteElement.classList.add('editing');
+            noteElement.innerHTML = `
+                <textarea>${currentNote}</textarea>
+                <div class="edit-actions">
+                    <button class="btn btn-secondary" onclick="cancelEditNote(${id}, '${currentNote.replace(/'/g, "\\'")}')">取消</button>
+                    <button class="btn btn-primary" onclick="saveEditedNote(${id})">保存</button>
+                </div>
+            `;
+            
+            noteElement.querySelector('textarea').focus();
+        }
+
+        function saveEditedNote(id) {
+            const mistakeElement = document.querySelector(`[data-mistake-id="${id}"]`);
+            const textarea = mistakeElement.querySelector('.mistake-note textarea');
+            const newNote = textarea.value;
+            
+            const mistake = appData.mistakes.find(m => m.id === id);
+            if (mistake) {
+                mistake.note = newNote;
+                mistake.timestamp = new Date().toLocaleString('zh-CN') + ' (已编辑)';
+                recordActivity();
+                saveData();
+                renderMistakes();
+                showNotification('✅ 备注已更新！');
+            }
+        }
+
+        function cancelEditNote(id, originalNote) {
+            renderMistakes();
+        }
+
+        function deleteMistake(id) {
+            if (confirm('确定要删除这道错题吗？')) {
+                appData.mistakes = appData.mistakes.filter(m => m.id !== id);
+                renderMistakes();
+                saveData();
+                showNotification('错题已删除');
+            }
+        }
+
+        function viewMistakeImage(imageSrc) {
+            // 在新窗口中查看大图
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>查看错题图片</title>
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 20px;
+                            background: #0d1117;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            min-height: 100vh;
+                        }
+                        img {
+                            max-width: 100%;
+                            max-height: 90vh;
+                            border: 1px solid #30363d;
+                            border-radius: 6px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <img src="${imageSrc}" alt="错题图片">
+                </body>
+                </html>
+            `);
+        }
+
+        function searchMistakes(query) {
+            const container = document.getElementById('mistakesList');
+            const searchQuery = query.toLowerCase().trim();
+            
+            if (!searchQuery) {
+                renderMistakes();
+                return;
+            }
+            
+            const filteredMistakes = appData.mistakes.filter(mistake => 
+                mistake.note.toLowerCase().includes(searchQuery) ||
+                mistake.timestamp.toLowerCase().includes(searchQuery)
+            );
+            
+            if (filteredMistakes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #8b949e; padding: 40px;">未找到匹配的错题</p>';
+                return;
+            }
+            
+            container.innerHTML = filteredMistakes.map(mistake => `
+                <div class="mistake-item" data-mistake-id="${mistake.id}">
+                    <div class="mistake-header">
+                        <span class="mistake-date">📅 ${mistake.timestamp}</span>
+                        <div class="mistake-actions">
+                            <button class="mistake-edit" onclick="editMistake(${mistake.id})">✏️ 编辑</button>
+                            <button class="mistake-delete" onclick="deleteMistake(${mistake.id})">🗑️ 删除</button>
+                        </div>
+                    </div>
+                    <img src="${mistake.image}" class="mistake-image" alt="错题图片" onclick="viewMistakeImage('${mistake.image}')">
+                    ${mistake.note ? `
+                        <div class="mistake-note">${highlightText(mistake.note, searchQuery)}</div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function highlightText(text, query) {
+            if (!query) return text;
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<mark style="background: #58a6ff; color: #0d1117; padding: 2px 4px; border-radius: 3px;">$1</mark>');
+        }
+
+        function renderMistakes() {
+            const container = document.getElementById('mistakesList');
+            
+            if (appData.mistakes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #8b949e; padding: 40px;">暂无错题记录</p>';
+                return;
+            }
+            
+            container.innerHTML = appData.mistakes.map(mistake => `
+                <div class="mistake-item" data-mistake-id="${mistake.id}">
+                    <div class="mistake-header">
+                        <span class="mistake-date">📅 ${mistake.timestamp}</span>
+                        <div class="mistake-actions">
+                            <button class="mistake-edit" onclick="editMistake(${mistake.id})">✏️ 编辑</button>
+                            <button class="mistake-delete" onclick="deleteMistake(${mistake.id})">🗑️ 删除</button>
+                        </div>
+                    </div>
+                    <img src="${mistake.image}" class="mistake-image" alt="错题图片" onclick="viewMistakeImage('${mistake.image}')">
+                    ${mistake.note ? `
+                        <div class="mistake-note">${mistake.note}</div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // 图片上传
+        function handleImageUpload(event, sectionId) {
+            const files = event.target.files;
+            
+            if (!appData.images[sectionId]) {
+                appData.images[sectionId] = [];
+            }
+            
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // 打开图片编辑器
+                    openImageEditor(e.target.result, function(editedImage) {
+                        const imageObj = {
+                            id: Date.now() + Math.random(), // 确保唯一ID
+                            image: editedImage,
+                            note: '',
+                            timestamp: new Date().toLocaleString('zh-CN')
+                        };
+                        
+                        appData.images[sectionId].push(imageObj);
+                        renderImages(sectionId);
+                        recordActivity();
+                        saveData();
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+            
+            event.target.value = '';
+        }
+
+        function removeImage(sectionId, imageId) {
+            if (confirm('确定要删除这张图片吗？')) {
+                appData.images[sectionId] = appData.images[sectionId].filter(img => img.id !== imageId);
+                renderImages(sectionId);
+                saveData();
+                showNotification('图片已删除');
+            }
+        }
+
+        function editImageNote(sectionId, imageId) {
+            const imageObj = appData.images[sectionId].find(img => img.id === imageId);
+            if (!imageObj) return;
+            
+            const newNote = prompt('请输入图片备注：', imageObj.note);
+            if (newNote !== null) {
+                imageObj.note = newNote;
+                renderImages(sectionId);
+                recordActivity();
+                saveData();
+            }
+        }
+
+        function viewImage(imageSrc) {
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>查看图片</title>
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 20px;
+                            background: #0d1117;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            min-height: 100vh;
+                        }
+                        img {
+                            max-width: 100%;
+                            max-height: 90vh;
+                            border: 1px solid #30363d;
+                            border-radius: 6px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <img src="${imageSrc}" alt="图片">
+                </body>
+                </html>
+            `);
+        }
+
+        function renderImages(sectionId) {
+            const container = document.querySelector(`[data-images="${sectionId}"]`);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            if (!appData.images[sectionId] || appData.images[sectionId].length === 0) {
+                return;
+            }
+            
+            // 兼容旧数据格式（字符串数组）
+            if (typeof appData.images[sectionId][0] === 'string') {
+                appData.images[sectionId] = appData.images[sectionId].map((img, index) => ({
+                    id: Date.now() + index,
+                    image: img,
+                    note: '',
+                    timestamp: new Date().toLocaleString('zh-CN')
+                }));
+            }
+            
+            appData.images[sectionId].forEach((imageObj, index) => {
+                const item = document.createElement('div');
+                item.className = 'image-list-item';
+                item.innerHTML = `
+                    <div class="image-list-header">
+                        <span class="image-list-title">图片 ${index + 1}</span>
+                        <div class="image-list-actions">
+                            <button class="image-action-btn" onclick="editImageNote('${sectionId}', ${imageObj.id})">✏️ 备注</button>
+                            <button class="image-action-btn delete" onclick="removeImage('${sectionId}', ${imageObj.id})">🗑️ 删除</button>
+                        </div>
+                    </div>
+                    <img src="${imageObj.image}" alt="图片 ${index + 1}" class="image-list-image">
+                    ${imageObj.note ? `<div class="image-list-note">${imageObj.note}</div>` : ''}
+                    <div class="image-list-meta">
+                        <span>📅 ${imageObj.timestamp}</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // 时钟
+        function initClock() {
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+            
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const weekday = weekdays[now.getDay()];
+            
+            document.getElementById('date').textContent = `${year}年${month}月${day}日 ${weekday}`;
+        }
+
+        // GitHub风格热力图 - 2026年全年版本
+        function initHeatmap() {
+            // 2026年的起始和结束日期
+            const year = 2026;
+            const startDate = new Date(year, 0, 1); // 2026年1月1日
+            const endDate = new Date(year, 11, 31); // 2026年12月31日
+            
+            // 调整到2026年第一周的周日
+            const firstDayOfWeek = startDate.getDay();
+            const adjustedStartDate = new Date(startDate);
+            adjustedStartDate.setDate(adjustedStartDate.getDate() - firstDayOfWeek);
+            
+            // 调整到2026年最后一周的周六
+            const lastDayOfWeek = endDate.getDay();
+            const adjustedEndDate = new Date(endDate);
+            adjustedEndDate.setDate(adjustedEndDate.getDate() + (6 - lastDayOfWeek));
+            
+            // 计算总周数
+            const totalDays = Math.ceil((adjustedEndDate - adjustedStartDate) / (1000 * 60 * 60 * 24)) + 1;
+            const totalWeeks = Math.ceil(totalDays / 7);
+            
+            console.log('2026年热力图信息:', {
+                startDate: adjustedStartDate.toISOString().split('T')[0],
+                endDate: adjustedEndDate.toISOString().split('T')[0],
+                totalWeeks: totalWeeks,
+                totalDays: totalDays,
+                year2026Start: startDate.toISOString().split('T')[0],
+                year2026End: endDate.toISOString().split('T')[0]
+            });
+            
+            // 生成所有日期数据
+            let weeksData = [];
+            let monthsData = [];
+            let currentMonth = -1;
+            let monthWeekCount = 0;
+            
+            for (let week = 0; week < totalWeeks; week++) {
+                let weekDays = [];
+                
+                for (let day = 0; day < 7; day++) {
+                    const date = new Date(adjustedStartDate);
+                    date.setDate(date.getDate() + week * 7 + day);
+                    
+                    // 检查月份变化（只在每周的第一天检查）
+                    if (day === 0) {
+                        const month = date.getMonth();
+                        if (month !== currentMonth) {
+                            if (currentMonth !== -1) {
+                                monthsData.push({ month: currentMonth, weeks: monthWeekCount });
+                            }
+                            currentMonth = month;
+                            monthWeekCount = 1;
+                        } else {
+                            monthWeekCount++;
+                        }
+                    }
+                    
+                    const dateStr = date.toISOString().split('T')[0];
+                    const isIn2026 = date >= startDate && date <= endDate;
+                    
+                    if (isIn2026) {
+                        const count = appData.activityData[dateStr] || 0;
+                        const level = getActivityLevel(count);
+                        
+                        weekDays.push({
+                            date: dateStr,
+                            count: count,
+                            level: level,
+                            dayOfWeek: day,
+                            isIn2026: true
+                        });
+                    } else {
+                        // 2026年之外的日期显示为灰色
+                        weekDays.push({
+                            date: dateStr,
+                            count: 0,
+                            level: 0,
+                            dayOfWeek: day,
+                            isIn2026: false
+                        });
+                    }
+                }
+                
+                weeksData.push(weekDays);
+            }
+            
+            // 添加最后一个月
+            if (monthWeekCount > 0) {
+                monthsData.push({ month: currentMonth, weeks: monthWeekCount });
+            }
+            
+            // 生成月份标签
+            const monthsContainer = document.getElementById('heatmapMonths');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            // 设置月份容器的grid列数（24px的星期标签 + 实际周数）
+            monthsContainer.style.gridTemplateColumns = `24px repeat(${totalWeeks}, 1fr)`;
+            monthsContainer.style.gap = '2px';
+            
+            let monthsHTML = '<div></div>'; // 第一个空格对应星期标签
+            monthsData.forEach(data => {
+                monthsHTML += `<div class="heatmap-month" style="grid-column: span ${data.weeks};">${months[data.month]}</div>`;
+            });
+            monthsContainer.innerHTML = monthsHTML;
+            
+            // 生成热力图格子
+            const columnsContainer = document.getElementById('heatmapColumns');
+            columnsContainer.innerHTML = '';
+            
+            // 更新CSS以适应实际周数
+            columnsContainer.style.gridTemplateColumns = `repeat(${totalWeeks}, 1fr)`;
+            
+            weeksData.forEach((weekDays, weekIndex) => {
+                const column = document.createElement('div');
+                column.className = 'heatmap-column';
+                
+                weekDays.forEach((dayData, dayIndex) => {
+                    const cell = document.createElement('div');
+                    cell.className = `heatmap-cell level-${dayData.level}`;
+                    cell.setAttribute('data-date', dayData.date);
+                    
+                    // 如果不在2026年内，显示为半透明
+                    if (!dayData.isIn2026) {
+                        cell.style.opacity = '0.3';
+                    }
+                    
+                    // 格式化日期显示
+                    const dateObj = new Date(dayData.date);
+                    const displayDate = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+                    const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+                    
+                    cell.title = `${displayDate} ${weekDays[dayData.dayOfWeek]}\n${dayData.count} contributions`;
+                    
+                    cell.onclick = function() {
+                        if (dayData.isIn2026) {
+                            showNotification(`${displayDate}: ${dayData.count} 次活动`);
+                        }
+                    };
+                    
+                    column.appendChild(cell);
+                });
+                
+                columnsContainer.appendChild(column);
+            });
+            
+            updateContributionCount();
+        }
+
+        function getActivityLevel(count) {
+            if (count === 0) return 0;
+            if (count <= 2) return 1;
+            if (count <= 5) return 2;
+            if (count <= 10) return 3;
+            return 4;
+        }
+
+        function updateHeatmapCell(dateStr) {
+            const cell = document.querySelector(`[data-date="${dateStr}"]`);
+            if (cell) {
+                const count = appData.activityData[dateStr] || 0;
+                const level = getActivityLevel(count);
+                cell.className = `heatmap-cell level-${level}`;
+                cell.title = `${dateStr}: ${count} contributions`;
+            }
+        }
+
+        function updateContributionCount() {
+            const total = Object.values(appData.activityData).reduce((sum, count) => sum + count, 0);
+            document.getElementById('contributionCount').textContent = `${total} contributions`;
+        }
+
+        // 数据保存和加载
+        function saveData() {
+            document.querySelectorAll('[data-note]').forEach(textarea => {
+                const sectionId = textarea.getAttribute('data-note');
+                appData.notes[sectionId] = textarea.value;
+            });
+            
+            localStorage.setItem('linearAlgebraData', JSON.stringify(appData));
+            showNotification('✅ 数据已保存！');
+        }
+
+        function autoSave() {
+            document.querySelectorAll('[data-note]').forEach(textarea => {
+                const sectionId = textarea.getAttribute('data-note');
+                appData.notes[sectionId] = textarea.value;
+            });
+            
+            localStorage.setItem('linearAlgebraData', JSON.stringify(appData));
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('linearAlgebraData');
+            
+            if (savedData) {
+                const loaded = JSON.parse(savedData);
+                
+                // 合并数据，保留默认值
+                appData.notes = loaded.notes || {};
+                appData.images = loaded.images || {};
+                appData.activityData = loaded.activityData || {};
+                appData.checkinData = loaded.checkinData || {
+                    dates: [],
+                    totalDays: 0,
+                    streakDays: 0
+                };
+                appData.mistakes = loaded.mistakes || [];
+                
+                // 合并章节数据，如果有保存的就用保存的
+                if (loaded.sectionData) {
+                    Object.keys(loaded.sectionData).forEach(sectionId => {
+                        if (appData.sectionData[sectionId]) {
+                            appData.sectionData[sectionId] = loaded.sectionData[sectionId];
+                        }
+                    });
+                }
+                
+                // 恢复笔记
+                Object.keys(appData.notes).forEach(sectionId => {
+                    const textarea = document.querySelector(`[data-note="${sectionId}"]`);
+                    if (textarea) {
+                        textarea.value = appData.notes[sectionId];
+                    }
+                });
+                
+                // 恢复图片
+                Object.keys(appData.images).forEach(sectionId => {
+                    renderImages(sectionId);
+                });
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // 监听文本框变化
+        document.addEventListener('input', function(e) {
+            if (e.target.tagName === 'TEXTAREA') {
+                const sectionId = e.target.getAttribute('data-note');
+                if (sectionId) {
+                    appData.notes[sectionId] = e.target.value;
+                    recordActivity();
+                }
+            }
+        });
+
+        // 页面关闭前保存
+        window.addEventListener('beforeunload', function() {
+            autoSave();
+        });
+
+        // 点击模态框外部关闭
+        document.getElementById('mistakeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeMistakeModal();
+            }
+        });
+    </script>
+</body>
+</html>
