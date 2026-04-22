@@ -405,9 +405,19 @@
 
         .image-list-image {
             width: 100%;
+            max-height: 300px;
+            object-fit: contain;
             border: 1px solid #30363d;
             border-radius: 6px;
             display: block;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #0d1117;
+        }
+
+        .image-list-image:hover {
+            border-color: #58a6ff;
+            transform: scale(1.01);
         }
 
         .image-list-note {
@@ -2915,7 +2925,7 @@
                             <button class="image-action-btn delete" onclick="removeImage('${sectionId}', ${imageObj.id})">🗑️ 删除</button>
                         </div>
                     </div>
-                    <img src="${imageObj.image}" alt="图片 ${index + 1}" class="image-list-image">
+                    <img src="${imageObj.image}" alt="图片 ${index + 1}" class="image-list-image" onclick="viewImage('${imageObj.image}')">
                     ${imageObj.note ? `<div class="image-list-note">${imageObj.note}</div>` : ''}
                     <div class="image-list-meta">
                         <span>📅 ${imageObj.timestamp}</span>
@@ -2962,150 +2972,122 @@
             return new Date(year, month - 1, day);
         }
 
-        // GitHub风格热力图 - 2026年全年版本（修复版）
+        // GitHub风格热力图 - 2026年全年版本（最终修复版）
         function initHeatmap() {
             const year = 2026;
-            const startDate = new Date(year, 0, 1); // 2026年1月1日 本地时间
-            const endDate = new Date(year, 11, 31); // 2026年12月31日 本地时间
             
-            // 调整到2026年第一周的周日（getDay() 返回 0=周日, 1=周一, ..., 6=周六）
-            const firstDayOfWeek = startDate.getDay();
-            const adjustedStartDate = new Date(startDate);
-            adjustedStartDate.setDate(adjustedStartDate.getDate() - firstDayOfWeek);
+            // 创建日期范围：从2026年1月1日到2026年12月31日
+            const startOfYear = new Date(year, 0, 1);
+            const endOfYear = new Date(year, 11, 31);
             
-            // 调整到2026年最后一周的周六
-            const lastDayOfWeek = endDate.getDay();
-            const adjustedEndDate = new Date(endDate);
-            adjustedEndDate.setDate(adjustedEndDate.getDate() + (6 - lastDayOfWeek));
+            // 找到热力图的起始日期（2026年第一周的周日）
+            // getDay() 返回 0=周日, 1=周一, ..., 6=周六
+            const firstDay = startOfYear.getDay(); // 2026年1月1日是周四，返回4
+            const heatmapStart = new Date(startOfYear);
+            heatmapStart.setDate(startOfYear.getDate() - firstDay);
             
-            // 计算总周数（使用本地日期计算）
-            const totalDays = Math.ceil((adjustedEndDate - adjustedStartDate) / (1000 * 60 * 60 * 24)) + 1;
-            const totalWeeks = Math.ceil(totalDays / 7);
+            // 找到热力图的结束日期（2026年最后一周的周六）
+            const lastDay = endOfYear.getDay();
+            const heatmapEnd = new Date(endOfYear);
+            heatmapEnd.setDate(endOfYear.getDate() + (6 - lastDay));
             
-            // 生成所有日期数据
-            let weeksData = [];
-            let monthsData = [];
+            // 计算总周数
+            const daysDiff = Math.floor((heatmapEnd - heatmapStart) / (1000 * 60 * 60 * 24));
+            const totalWeeks = Math.ceil((daysDiff + 1) / 7);
             
-            // 用于跟踪每个月的第一周
-            let monthFirstWeek = {};
+            // 生成所有周的数据
+            const weeksData = [];
+            const monthWeekMap = {}; // 记录每个月首次出现的周索引
             
-            for (let week = 0; week < totalWeeks; week++) {
-                let weekDays = [];
+            for (let weekIdx = 0; weekIdx < totalWeeks; weekIdx++) {
+                const weekData = [];
                 
-                for (let day = 0; day < 7; day++) {
-                    const date = new Date(adjustedStartDate);
-                    date.setDate(date.getDate() + week * 7 + day);
+                for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
+                    // 计算当前日期
+                    const currentDate = new Date(heatmapStart);
+                    currentDate.setDate(heatmapStart.getDate() + weekIdx * 7 + dayIdx);
                     
-                    // 使用本地日期字符串
-                    const dateStr = getLocalDateString(date);
-                    const isIn2026 = date.getFullYear() === year;
+                    const dateStr = getLocalDateString(currentDate);
+                    const isInYear = currentDate.getFullYear() === year;
+                    const month = currentDate.getMonth();
                     
-                    // 记录每个月的第一周（用于月份标签对齐）
-                    if (isIn2026 && day === 0) {
-                        const month = date.getMonth();
-                        if (!monthFirstWeek[month]) {
-                            monthFirstWeek[month] = week;
+                    // 记录每个月第一次出现在周日的位置（用于月份标签）
+                    if (dayIdx === 0 && isInYear) {
+                        if (!(month in monthWeekMap)) {
+                            monthWeekMap[month] = weekIdx;
                         }
                     }
                     
-                    if (isIn2026) {
-                        const count = appData.activityData[dateStr] || 0;
-                        const level = getActivityLevel(count);
-                        
-                        weekDays.push({
-                            date: dateStr,
-                            count: count,
-                            level: level,
-                            dayOfWeek: date.getDay(),
-                            isIn2026: true
-                        });
-                    } else {
-                        // 2026年之外的日期显示为灰色
-                        weekDays.push({
-                            date: dateStr,
-                            count: 0,
-                            level: 0,
-                            dayOfWeek: date.getDay(),
-                            isIn2026: false
-                        });
-                    }
-                }
-                
-                weeksData.push(weekDays);
-            }
-            
-            // 生成月份数据（确保正确对齐）
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            
-            for (let month = 0; month < 12; month++) {
-                if (monthFirstWeek[month] !== undefined) {
-                    const startWeek = monthFirstWeek[month];
-                    const endMonth = month + 1;
-                    let endWeek = totalWeeks;
+                    // 获取活动数据
+                    const count = isInYear ? (appData.activityData[dateStr] || 0) : 0;
+                    const level = getActivityLevel(count);
                     
-                    if (endMonth < 12 && monthFirstWeek[endMonth] !== undefined) {
-                        endWeek = monthFirstWeek[endMonth];
-                    }
-                    
-                    const weekCount = endWeek - startWeek;
-                    monthsData.push({
-                        month: month,
-                        startWeek: startWeek,
-                        weeks: weekCount
+                    weekData.push({
+                        date: dateStr,
+                        count: count,
+                        level: level,
+                        dayOfWeek: dayIdx, // 0=周日, 1=周一, ..., 6=周六
+                        isInYear: isInYear,
+                        month: month
                     });
                 }
+                
+                weeksData.push(weekData);
             }
             
             // 生成月份标签
-            const monthsContainer = document.getElementById('heatmapMonths');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             
-            // 设置月份容器的grid列数（24px的星期标签 + 实际周数）
+            const monthsContainer = document.getElementById('heatmapMonths');
+            const columnsContainer = document.getElementById('heatmapColumns');
+            
+            // 设置grid列数
             monthsContainer.style.gridTemplateColumns = `24px repeat(${totalWeeks}, 1fr)`;
             monthsContainer.style.gap = '2px';
-            
-            // 创建一个数组来标记每个月的起始位置
-            let monthLabels = new Array(totalWeeks).fill('');
-            
-            monthsData.forEach(data => {
-                if (data.startWeek < totalWeeks) {
-                    monthLabels[data.startWeek] = months[data.month];
-                }
-            });
-            
-            let monthsHTML = '<div></div>'; // 第一个空格对应星期标签
-            monthLabels.forEach((label, index) => {
-                monthsHTML += `<div class="heatmap-month">${label}</div>`;
-            });
-            monthsContainer.innerHTML = monthsHTML;
-            
-            // 生成热力图格子
-            const columnsContainer = document.getElementById('heatmapColumns');
-            columnsContainer.innerHTML = '';
-            
-            // 更新CSS以适应实际周数
             columnsContainer.style.gridTemplateColumns = `repeat(${totalWeeks}, 1fr)`;
             
+            // 构建月份标签HTML
+            let monthsHTML = '<div></div>'; // 第一个空格对应星期标签列
+            
+            for (let i = 0; i < totalWeeks; i++) {
+                let label = '';
+                // 检查这一周是否是某个月的第一周
+                for (let month = 0; month < 12; month++) {
+                    if (monthWeekMap[month] === i) {
+                        label = months[month];
+                        break;
+                    }
+                }
+                monthsHTML += `<div class="heatmap-month">${label}</div>`;
+            }
+            
+            monthsContainer.innerHTML = monthsHTML;
+            
+            // 构建热力图格子
+            columnsContainer.innerHTML = '';
             const weekDaysNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
             
-            weeksData.forEach((weekDays, weekIndex) => {
+            weeksData.forEach((weekData, weekIdx) => {
                 const column = document.createElement('div');
                 column.className = 'heatmap-column';
                 
-                weekDays.forEach((dayData, dayIndex) => {
+                weekData.forEach((dayData, dayIdx) => {
                     const cell = document.createElement('div');
                     cell.className = `heatmap-cell level-${dayData.level}`;
                     cell.setAttribute('data-date', dayData.date);
                     
-                    // 如果不在2026年内，显示为半透明
-                    if (!dayData.isIn2026) {
+                    // 非本年日期半透明
+                    if (!dayData.isInYear) {
                         cell.style.opacity = '0.3';
                     }
                     
-                    // 使用正确的星期几
+                    // 显示提示信息
                     cell.title = `${dayData.date} ${weekDaysNames[dayData.dayOfWeek]}\n${dayData.count} contributions`;
                     
+                    // 点击显示详情
                     cell.onclick = function() {
-                        if (dayData.isIn2026) {
+                        if (dayData.isInYear) {
                             showNotification(`${dayData.date} ${weekDaysNames[dayData.dayOfWeek]}: ${dayData.count} 次活动`);
                         }
                     };
