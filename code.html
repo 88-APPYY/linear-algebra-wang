@@ -809,6 +809,94 @@
             justify-content: flex-end;
             margin-top: 20px;
         }
+        /* 图片预览模态框 */
+        .image-preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 4000;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+        }
+
+        .image-preview-modal.show {
+            display: flex;
+        }
+
+        .image-preview-content {
+            position: relative;
+            max-width: 95vw;
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .image-preview-header {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 1;
+        }
+
+        .image-preview-title {
+            color: #8b949e;
+            font-size: 0.9em;
+        }
+
+        .image-preview-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #c9d1d9;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .image-preview-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .image-preview-img {
+            max-width: 95vw;
+            max-height: 85vh;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            cursor: zoom-in;
+            transition: transform 0.2s;
+        }
+
+        .image-preview-img.zoomed {
+            max-width: none;
+            max-height: none;
+            cursor: zoom-out;
+        }
+
+        .image-preview-footer {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #8b949e;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+
         .modal {
             display: none;
             position: fixed;
@@ -1616,6 +1704,18 @@
         </div>
     </div>
 
+    <!-- 图片预览模态框 -->
+    <div class="image-preview-modal" id="imagePreviewModal">
+        <div class="image-preview-content">
+            <div class="image-preview-header">
+                <span class="image-preview-title" id="imagePreviewTitle">图片预览</span>
+                <button class="image-preview-close" onclick="closeImagePreview()">×</button>
+            </div>
+            <img src="" alt="预览图片" class="image-preview-img" id="imagePreviewImg" onclick="toggleImageZoom()">
+            <div class="image-preview-footer" id="imagePreviewFooter">点击图片放大/缩小 | 按 ESC 关闭</div>
+        </div>
+    </div>
+
     <!-- 错题录入模态框 -->
     <div class="modal" id="mistakeModal">
         <div class="modal-content">
@@ -1837,7 +1937,7 @@
 
         // 记录活动（用于热力图）
         function recordActivity() {
-            const today = new Date().toISOString().split('T')[0];
+            const today = getLocalDateString(new Date());
             if (!appData.activityData[today]) {
                 appData.activityData[today] = 0;
             }
@@ -1848,7 +1948,7 @@
 
         // 每日打卡
         function dailyCheckin() {
-            const today = new Date().toISOString().split('T')[0];
+            const today = getLocalDateString(new Date());
             
             if (appData.checkinData.dates.includes(today)) {
                 showNotification('今天已经打卡过了！');
@@ -2613,36 +2713,50 @@
         }
 
         function viewMistakeImage(imageSrc) {
-            // 在新窗口中查看大图
-            const win = window.open('', '_blank');
-            win.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>查看错题图片</title>
-                    <style>
-                        body {
-                            margin: 0;
-                            padding: 20px;
-                            background: #0d1117;
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            min-height: 100vh;
-                        }
-                        img {
-                            max-width: 100%;
-                            max-height: 90vh;
-                            border: 1px solid #30363d;
-                            border-radius: 6px;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <img src="${imageSrc}" alt="错题图片">
-                </body>
-                </html>
-            `);
+            openImagePreview(imageSrc, '错题图片');
+        }
+
+        function openImagePreview(imageSrc, title = '图片预览') {
+            const modal = document.getElementById('imagePreviewModal');
+            const img = document.getElementById('imagePreviewImg');
+            const titleEl = document.getElementById('imagePreviewTitle');
+            
+            titleEl.textContent = title;
+            img.src = imageSrc;
+            img.classList.remove('zoomed');
+            img.style.transform = 'scale(1)';
+            
+            modal.classList.add('show');
+            
+            document.addEventListener('keydown', handleEscKey);
+        }
+
+        function closeImagePreview() {
+            const modal = document.getElementById('imagePreviewModal');
+            modal.classList.remove('show');
+            
+            const img = document.getElementById('imagePreviewImg');
+            img.classList.remove('zoomed');
+            img.style.transform = 'scale(1)';
+            
+            document.removeEventListener('keydown', handleEscKey);
+        }
+
+        function toggleImageZoom() {
+            const img = document.getElementById('imagePreviewImg');
+            
+            if (img.classList.contains('zoomed')) {
+                img.classList.remove('zoomed');
+                img.style.transform = 'scale(1)';
+            } else {
+                img.classList.add('zoomed');
+            }
+        }
+
+        function handleEscKey(e) {
+            if (e.key === 'Escape') {
+                closeImagePreview();
+            }
         }
 
         function searchMistakes(query) {
@@ -2767,35 +2881,7 @@
         }
 
         function viewImage(imageSrc) {
-            const win = window.open('', '_blank');
-            win.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>查看图片</title>
-                    <style>
-                        body {
-                            margin: 0;
-                            padding: 20px;
-                            background: #0d1117;
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            min-height: 100vh;
-                        }
-                        img {
-                            max-width: 100%;
-                            max-height: 90vh;
-                            border: 1px solid #30363d;
-                            border-radius: 6px;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <img src="${imageSrc}" alt="图片">
-                </body>
-                </html>
-            `);
+            openImagePreview(imageSrc, '图片预览');
         }
 
         function renderImages(sectionId) {
@@ -2862,14 +2948,27 @@
             document.getElementById('date').textContent = `${year}年${month}月${day}日 ${weekday}`;
         }
 
-        // GitHub风格热力图 - 2026年全年版本
+        // 获取本地日期字符串（YYYY-MM-DD格式）
+        function getLocalDateString(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 从YYYY-MM-DD格式字符串解析本地日期
+        function parseLocalDate(dateStr) {
+            const [year, month, day] = dateStr.split('-').map(Number);
+            return new Date(year, month - 1, day);
+        }
+
+        // GitHub风格热力图 - 2026年全年版本（修复版）
         function initHeatmap() {
-            // 2026年的起始和结束日期
             const year = 2026;
-            const startDate = new Date(year, 0, 1); // 2026年1月1日
-            const endDate = new Date(year, 11, 31); // 2026年12月31日
+            const startDate = new Date(year, 0, 1); // 2026年1月1日 本地时间
+            const endDate = new Date(year, 11, 31); // 2026年12月31日 本地时间
             
-            // 调整到2026年第一周的周日
+            // 调整到2026年第一周的周日（getDay() 返回 0=周日, 1=周一, ..., 6=周六）
             const firstDayOfWeek = startDate.getDay();
             const adjustedStartDate = new Date(startDate);
             adjustedStartDate.setDate(adjustedStartDate.getDate() - firstDayOfWeek);
@@ -2879,24 +2978,16 @@
             const adjustedEndDate = new Date(endDate);
             adjustedEndDate.setDate(adjustedEndDate.getDate() + (6 - lastDayOfWeek));
             
-            // 计算总周数
+            // 计算总周数（使用本地日期计算）
             const totalDays = Math.ceil((adjustedEndDate - adjustedStartDate) / (1000 * 60 * 60 * 24)) + 1;
             const totalWeeks = Math.ceil(totalDays / 7);
-            
-            console.log('2026年热力图信息:', {
-                startDate: adjustedStartDate.toISOString().split('T')[0],
-                endDate: adjustedEndDate.toISOString().split('T')[0],
-                totalWeeks: totalWeeks,
-                totalDays: totalDays,
-                year2026Start: startDate.toISOString().split('T')[0],
-                year2026End: endDate.toISOString().split('T')[0]
-            });
             
             // 生成所有日期数据
             let weeksData = [];
             let monthsData = [];
-            let currentMonth = -1;
-            let monthWeekCount = 0;
+            
+            // 用于跟踪每个月的第一周
+            let monthFirstWeek = {};
             
             for (let week = 0; week < totalWeeks; week++) {
                 let weekDays = [];
@@ -2905,22 +2996,17 @@
                     const date = new Date(adjustedStartDate);
                     date.setDate(date.getDate() + week * 7 + day);
                     
-                    // 检查月份变化（只在每周的第一天检查）
-                    if (day === 0) {
+                    // 使用本地日期字符串
+                    const dateStr = getLocalDateString(date);
+                    const isIn2026 = date.getFullYear() === year;
+                    
+                    // 记录每个月的第一周（用于月份标签对齐）
+                    if (isIn2026 && day === 0) {
                         const month = date.getMonth();
-                        if (month !== currentMonth) {
-                            if (currentMonth !== -1) {
-                                monthsData.push({ month: currentMonth, weeks: monthWeekCount });
-                            }
-                            currentMonth = month;
-                            monthWeekCount = 1;
-                        } else {
-                            monthWeekCount++;
+                        if (!monthFirstWeek[month]) {
+                            monthFirstWeek[month] = week;
                         }
                     }
-                    
-                    const dateStr = date.toISOString().split('T')[0];
-                    const isIn2026 = date >= startDate && date <= endDate;
                     
                     if (isIn2026) {
                         const count = appData.activityData[dateStr] || 0;
@@ -2930,7 +3016,7 @@
                             date: dateStr,
                             count: count,
                             level: level,
-                            dayOfWeek: day,
+                            dayOfWeek: date.getDay(),
                             isIn2026: true
                         });
                     } else {
@@ -2939,7 +3025,7 @@
                             date: dateStr,
                             count: 0,
                             level: 0,
-                            dayOfWeek: day,
+                            dayOfWeek: date.getDay(),
                             isIn2026: false
                         });
                     }
@@ -2948,22 +3034,47 @@
                 weeksData.push(weekDays);
             }
             
-            // 添加最后一个月
-            if (monthWeekCount > 0) {
-                monthsData.push({ month: currentMonth, weeks: monthWeekCount });
+            // 生成月份数据（确保正确对齐）
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            for (let month = 0; month < 12; month++) {
+                if (monthFirstWeek[month] !== undefined) {
+                    const startWeek = monthFirstWeek[month];
+                    const endMonth = month + 1;
+                    let endWeek = totalWeeks;
+                    
+                    if (endMonth < 12 && monthFirstWeek[endMonth] !== undefined) {
+                        endWeek = monthFirstWeek[endMonth];
+                    }
+                    
+                    const weekCount = endWeek - startWeek;
+                    monthsData.push({
+                        month: month,
+                        startWeek: startWeek,
+                        weeks: weekCount
+                    });
+                }
             }
             
             // 生成月份标签
             const monthsContainer = document.getElementById('heatmapMonths');
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             
             // 设置月份容器的grid列数（24px的星期标签 + 实际周数）
             monthsContainer.style.gridTemplateColumns = `24px repeat(${totalWeeks}, 1fr)`;
             monthsContainer.style.gap = '2px';
             
-            let monthsHTML = '<div></div>'; // 第一个空格对应星期标签
+            // 创建一个数组来标记每个月的起始位置
+            let monthLabels = new Array(totalWeeks).fill('');
+            
             monthsData.forEach(data => {
-                monthsHTML += `<div class="heatmap-month" style="grid-column: span ${data.weeks};">${months[data.month]}</div>`;
+                if (data.startWeek < totalWeeks) {
+                    monthLabels[data.startWeek] = months[data.month];
+                }
+            });
+            
+            let monthsHTML = '<div></div>'; // 第一个空格对应星期标签
+            monthLabels.forEach((label, index) => {
+                monthsHTML += `<div class="heatmap-month">${label}</div>`;
             });
             monthsContainer.innerHTML = monthsHTML;
             
@@ -2973,6 +3084,8 @@
             
             // 更新CSS以适应实际周数
             columnsContainer.style.gridTemplateColumns = `repeat(${totalWeeks}, 1fr)`;
+            
+            const weekDaysNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
             
             weeksData.forEach((weekDays, weekIndex) => {
                 const column = document.createElement('div');
@@ -2988,16 +3101,12 @@
                         cell.style.opacity = '0.3';
                     }
                     
-                    // 格式化日期显示
-                    const dateObj = new Date(dayData.date);
-                    const displayDate = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-                    const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-                    
-                    cell.title = `${displayDate} ${weekDays[dayData.dayOfWeek]}\n${dayData.count} contributions`;
+                    // 使用正确的星期几
+                    cell.title = `${dayData.date} ${weekDaysNames[dayData.dayOfWeek]}\n${dayData.count} contributions`;
                     
                     cell.onclick = function() {
                         if (dayData.isIn2026) {
-                            showNotification(`${displayDate}: ${dayData.count} 次活动`);
+                            showNotification(`${dayData.date} ${weekDaysNames[dayData.dayOfWeek]}: ${dayData.count} 次活动`);
                         }
                     };
                     
@@ -3124,6 +3233,12 @@
         document.getElementById('mistakeModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeMistakeModal();
+            }
+        });
+
+        document.getElementById('imagePreviewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeImagePreview();
             }
         });
     </script>
